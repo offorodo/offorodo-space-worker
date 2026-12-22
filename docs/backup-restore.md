@@ -43,3 +43,11 @@ vault (`obs-web`) is never deleted or overwritten. The worker enforces the secon
 capability; no overwrite without the API's say-so). Confirming that a *verified backup exists*
 is a policy gate that belongs to the API, which owns backup records; there is no migration job
 kind yet, so nothing here performs that check.
+
+## Chains with deletions and renames
+Restore extracts only what the target manifest lists, so files deleted, renamed or turned into
+folders after the base backup stay out. The newest archive must not contain anything unlisted.
+
+## Offline recovery
+`offorodo-worker verify-backup` and `offorodo-worker recover` check and rebuild a downloaded backup
+without the API. `recover` writes only to a new or empty directory, and only after every check passes.

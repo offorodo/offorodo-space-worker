@@ -18,6 +18,7 @@ from ..errors import ConfigError, CorruptArchive, IncompleteJob, IntegrityError,
 from ..hashing import is_sha256_hex, sha256_file
 from ..index import FileIndex
 from ..manifest import entries_from_manifest, read_header, write_manifest
+from ..recovery import layer_filter, listing
 from ..resources import require_disk, require_memory
 from ..safezip import preflight, safe_extract
 from . import Handler
@@ -128,6 +129,7 @@ class RestoreHandler(Handler):
 
         get(cfg["manifest_artifact"], manifest_path, cfg["manifest_sha256"], None)
         read_header(manifest_path)
+        kinds = listing(manifest_path)
         shutil.rmtree(tree, ignore_errors=True)
         for n, item in enumerate(cfg["archives"], 1):
             ctx.check_stop()
@@ -136,7 +138,14 @@ class RestoreHandler(Handler):
             get(item["id"], zip_path, item["sha256"], item["size"])
             scan = preflight(zip_path, ctx.limits)
             require_disk(ctx.settings.work_dir, scan.total_bytes, ctx.settings.min_free_disk_bytes)
-            safe_extract(zip_path, tree, ctx.limits, allow_overwrite=True, run_preflight=False)
+            safe_extract(
+                zip_path,
+                tree,
+                ctx.limits,
+                allow_overwrite=True,
+                run_preflight=False,
+                wanted=layer_filter(kinds, newest=n == len(cfg["archives"])),
+            )
             zip_path.unlink()  # free disk before the next archive
 
     def _load_index(self, ctx: JobContext, index: FileIndex, manifest_path) -> None:

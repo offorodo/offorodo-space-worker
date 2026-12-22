@@ -11,6 +11,7 @@ import pytest
 from conftest import VAULT, make_job
 from fakes import FakeApi, sha
 from offorodo_worker import pipeline
+from offorodo_worker.cli import main
 from offorodo_worker.context import JobContext
 from offorodo_worker.errors import CorruptArchive, RetryableError
 from offorodo_worker.index import FileIndex
@@ -283,3 +284,48 @@ def test_restore_config_validation(run_worker):
     target.enqueue(make_job("restore", {"archives": []}, job_id="r1"))
     run_worker(target)
     assert target.failed[0]["retryable"] is False
+
+
+@pytest.mark.parametrize("change", ["deleted", "file_became_folder"])
+def test_restore_drops_what_was_removed_after_the_base_backup(run_worker, change):
+    api = seeded()
+    api.enqueue(make_job("backup", {"mode": "full"}, job_id="b1"))
+    assert run_worker(api) == EXIT_OK
+    full = api.completed[-1]
+    del api.store["notes/a.md"]
+    if change == "file_became_folder":
+        api.store["notes/a.md/inner.md"] = b"nested"
+        api.folders.add("notes/a.md")
+    api.exclude_from_export = {p for p in api.store if p != "notes/a.md/inner.md"}
+    api.enqueue(make_job("backup", {"mode": "incremental", "base_backup_id": "b1"}, job_id="b2"))
+    assert run_worker(api) == EXIT_OK
+    target = FakeApi()
+    target.artifacts = dict(api.artifacts)
+    config = _restore_config(api, full, api.completed[-1])
+    target.enqueue(make_job("restore", config, job_id="r1"))
+    assert run_worker(target) == EXIT_OK
+    assert target.store == api.store and target.folders == api.folders
+
+
+def test_offline_verify_and_recover(run_worker, tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("OFORODO_WORKER_TOKEN", raising=False)
+    api, full, incr, _ = _backup_chain(run_worker)
+
+    def save(name, key):
+        (tmp_path / name).write_bytes(api.artifacts[key])
+        return str(tmp_path / name)
+
+    manifest = save("m.jsonl", incr["manifest_artifact"])
+    chain = ["--manifest", manifest, "--manifest-sha256", incr["manifest_sha256"]]
+    chain += ["--archive", save("full.zip", full["archive_artifact"])]
+    chain += ["--archive", save("incr.zip", incr["archive_artifact"])]
+    out = tmp_path / "recovered"
+    assert main(["verify-backup", *chain]) == 0 and not out.exists()
+    assert main(["recover", *chain, "--out", str(out)]) == 0
+    got = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    assert got == api.store
+    assert main(["recover", *chain, "--out", str(out)]) == 1  # never overwrites
+    (tmp_path / "full.zip").write_bytes(b"damaged")
+    assert main(["recover", *chain, "--out", str(tmp_path / "other")]) == 1
+    assert not (tmp_path / "other").exists() and not list(tmp_path.glob(".recover-*"))
+    assert "backup check failed" in capsys.readouterr().err
