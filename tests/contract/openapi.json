@@ -1,3382 +1,3382 @@
 {
- "openapi": "3.1.0",
- "servers": [
-  {
-   "url": "/"
-  }
- ],
- "info": {
-  "title": "Offorodo Space API",
-  "version": "1.0.0"
- },
- "paths": {
-  "/health": {
-   "get": {
-    "summary": "Health",
-    "operationId": "health",
-    "security": [],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object",
-         "properties": {
-          "ok": {
-           "type": "boolean"
+  "openapi": "3.1.0",
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "info": {
+    "title": "Offorodo Space API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "service",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           },
-          "service": {
-           "type": "string"
-          },
-          "version": {
-           "type": "string"
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-         },
-         "required": [
-          "ok",
-          "service",
-          "version"
-         ],
-         "additionalProperties": false
-        }
-       }
+        },
+        "x-implemented": true
       }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
     },
-    "x-implemented": true
-   }
-  },
-  "/api/v1/status": {
-   "get": {
-    "summary": "Status",
-    "operationId": "status",
-    "security": [],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object",
-         "properties": {
-          "ok": {
-           "type": "boolean"
+    "/api/v1/status": {
+      "get": {
+        "summary": "Status",
+        "operationId": "status",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "api": {
+                      "type": "string"
+                    },
+                    "database": {
+                      "type": "string",
+                      "enum": [
+                        "connected",
+                        "unavailable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "api",
+                    "database"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           },
-          "api": {
-           "type": "string"
-          },
-          "database": {
-           "type": "string",
-           "enum": [
-            "connected",
-            "unavailable"
-           ]
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-         },
-         "required": [
-          "ok",
-          "api",
-          "database"
-         ],
-         "additionalProperties": false
-        }
-       }
+        },
+        "x-implemented": true
       }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
     },
-    "x-implemented": true
-   }
-  },
-  "/api/v1/auth/login": {
-   "post": {
-    "summary": "Login",
-    "operationId": "login",
-    "security": [],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/SessionResponse"
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "Login",
+        "operationId": "login",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
         }
-       }
       }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
     },
-    "x-implemented": false,
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/LoginRequest"
-       }
+    "/api/v1/auth/session": {
+      "get": {
+        "summary": "Session",
+        "operationId": "session",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": true
       }
-     }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "summary": "Logout",
+        "operationId": "logout",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/vaults": {
+      "get": {
+        "summary": "List vaults",
+        "operationId": "listVaults",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create vault",
+        "operationId": "createVault",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vaults/{vaultId}/folders": {
+      "post": {
+        "summary": "Create folder",
+        "operationId": "createFolder",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vaults/{vaultId}/notes": {
+      "get": {
+        "summary": "List notes",
+        "operationId": "listNotes",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create note",
+        "operationId": "createNote",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notes/{noteId}": {
+      "get": {
+        "summary": "Get note",
+        "operationId": "getNote",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "noteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ]
+      },
+      "put": {
+        "summary": "Update note",
+        "operationId": "updateNote",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "noteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteUpdate"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete note",
+        "operationId": "deleteNote",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "noteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "summary": "List jobs",
+        "operationId": "listJobs",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/jobs/{jobId}": {
+      "get": {
+        "summary": "Get job",
+        "operationId": "getJob",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/jobs/{jobId}/cancel": {
+      "post": {
+        "summary": "Cancel job",
+        "operationId": "cancelJob",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/worker/claim": {
+      "post": {
+        "summary": "Claim",
+        "operationId": "claim",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No eligible job"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/heartbeat": {
+      "post": {
+        "summary": "Heartbeat",
+        "operationId": "heartbeat",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeartbeatResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/release": {
+      "post": {
+        "summary": "Release",
+        "operationId": "release",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/complete": {
+      "post": {
+        "summary": "Complete",
+        "operationId": "complete",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/fail": {
+      "post": {
+        "summary": "Fail",
+        "operationId": "fail",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FailRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/cancel-ack": {
+      "post": {
+        "summary": "Cancel ack",
+        "operationId": "cancelAck",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/source": {
+      "get": {
+        "summary": "Source info",
+        "operationId": "sourceInfo",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-stability": "provisional"
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/source/content": {
+      "get": {
+        "summary": "Source content",
+        "operationId": "sourceContent",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-stability": "provisional"
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/artifacts/{artifactRole}": {
+      "put": {
+        "summary": "Put artifact",
+        "operationId": "putArtifact",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "artifactRole",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Content-SHA256",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-File-Name",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "x-stability": "provisional"
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/artifacts/by-id/{artifactId}": {
+      "get": {
+        "summary": "Get artifact",
+        "operationId": "getArtifact",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "artifactId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-stability": "provisional"
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/files/plan": {
+      "post": {
+        "summary": "Plan files",
+        "operationId": "planFiles",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          }
+        },
+        "x-stability": "provisional"
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/files": {
+      "put": {
+        "summary": "Put file",
+        "operationId": "putFile",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredFileResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-File-Path",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-File-Kind",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-File-Size",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Content-SHA256",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "x-stability": "provisional"
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/files/verify": {
+      "post": {
+        "summary": "Verify files",
+        "operationId": "verifyFiles",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          }
+        },
+        "x-stability": "provisional"
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/files/content": {
+      "get": {
+        "summary": "File content",
+        "operationId": "fileContent",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-stability": "provisional"
+      }
+    },
+    "/api/v1/worker/jobs/{jobId}/export/entries": {
+      "get": {
+        "summary": "Export entries",
+        "operationId": "exportEntries",
+        "security": [
+          {
+            "worker": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportEntriesResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-implemented": false,
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "X-Worker-Protocol",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Worker-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Lease-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-stability": "provisional"
+      }
     }
-   }
   },
-  "/api/v1/auth/session": {
-   "get": {
-    "summary": "Session",
-    "operationId": "session",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/SessionResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false
-   }
-  },
-  "/api/v1/auth/logout": {
-   "post": {
-    "summary": "Logout",
-    "operationId": "logout",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "204": {
-      "description": "Success"
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "X-CSRF-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   }
-  },
-  "/api/v1/vaults": {
-   "get": {
-    "summary": "List vaults",
-    "operationId": "listVaults",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/VaultList"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "cursor",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "limit",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   },
-   "post": {
-    "summary": "Create vault",
-    "operationId": "createVault",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "201": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/VaultResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "X-CSRF-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/VaultCreate"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/vaults/{vaultId}/folders": {
-   "post": {
-    "summary": "Create folder",
-    "operationId": "createFolder",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "201": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/FolderResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "vaultId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-CSRF-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/FolderCreate"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/vaults/{vaultId}/notes": {
-   "get": {
-    "summary": "List notes",
-    "operationId": "listNotes",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/NoteList"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "vaultId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "cursor",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "limit",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "folder",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   },
-   "post": {
-    "summary": "Create note",
-    "operationId": "createNote",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "201": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/NoteResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "vaultId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-CSRF-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/NoteCreate"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/notes/{noteId}": {
-   "get": {
-    "summary": "Get note",
-    "operationId": "getNote",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/NoteResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "noteId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     }
-    ]
-   },
-   "put": {
-    "summary": "Update note",
-    "operationId": "updateNote",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/NoteResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "noteId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-CSRF-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "If-Match",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/NoteUpdate"
-       }
-      }
-     }
-    }
-   },
-   "delete": {
-    "summary": "Delete note",
-    "operationId": "deleteNote",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "204": {
-      "description": "Success"
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "noteId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-CSRF-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "If-Match",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   }
-  },
-  "/api/v1/jobs": {
-   "get": {
-    "summary": "List jobs",
-    "operationId": "listJobs",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/JobList"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "cursor",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "limit",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   }
-  },
-  "/api/v1/jobs/{jobId}": {
-   "get": {
-    "summary": "Get job",
-    "operationId": "getJob",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/JobResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     }
-    ]
-   }
-  },
-  "/api/v1/jobs/{jobId}/cancel": {
-   "post": {
-    "summary": "Cancel job",
-    "operationId": "cancelJob",
-    "security": [
-     {
-      "session": []
-     }
-    ],
-    "responses": {
-     "202": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/JobResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-CSRF-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   }
-  },
-  "/api/v1/worker/claim": {
-   "post": {
-    "summary": "Claim",
-    "operationId": "claim",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ClaimResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "204": {
-      "description": "No eligible job"
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/ClaimRequest"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/heartbeat": {
-   "post": {
-    "summary": "Heartbeat",
-    "operationId": "heartbeat",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HeartbeatResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/HeartbeatRequest"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/release": {
-   "post": {
-    "summary": "Release",
-    "operationId": "release",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/JobStateResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "Idempotency-Key",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/ReleaseRequest"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/complete": {
-   "post": {
-    "summary": "Complete",
-    "operationId": "complete",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/JobStateResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "Idempotency-Key",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/CompleteRequest"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/fail": {
-   "post": {
-    "summary": "Fail",
-    "operationId": "fail",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/JobStateResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "Idempotency-Key",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/FailRequest"
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/cancel-ack": {
-   "post": {
-    "summary": "Cancel ack",
-    "operationId": "cancelAck",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/JobStateResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "Idempotency-Key",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ]
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/source": {
-   "get": {
-    "summary": "Source info",
-    "operationId": "sourceInfo",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/SourceResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "x-stability": "provisional"
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/source/content": {
-   "get": {
-    "summary": "Source content",
-    "operationId": "sourceContent",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/octet-stream": {
-        "schema": {
-         "type": "string",
-         "format": "binary"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "x-stability": "provisional"
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/artifacts/{artifactRole}": {
-   "put": {
-    "summary": "Put artifact",
-    "operationId": "putArtifact",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ArtifactResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "artifactRole",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Content-SHA256",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-File-Name",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/octet-stream": {
-       "schema": {
-        "type": "string",
-        "format": "binary"
-       }
-      }
-     }
-    },
-    "x-stability": "provisional"
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/artifacts/by-id/{artifactId}": {
-   "get": {
-    "summary": "Get artifact",
-    "operationId": "getArtifact",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/octet-stream": {
-        "schema": {
-         "type": "string",
-         "format": "binary"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "artifactId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "x-stability": "provisional"
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/files/plan": {
-   "post": {
-    "summary": "Plan files",
-    "operationId": "planFiles",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/PlanResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/PlanRequest"
-       }
-      }
-     }
-    },
-    "x-stability": "provisional"
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/files": {
-   "put": {
-    "summary": "Put file",
-    "operationId": "putFile",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/StoredFileResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-File-Path",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-File-Kind",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-File-Size",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Content-SHA256",
-      "in": "header",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/octet-stream": {
-       "schema": {
-        "type": "string",
-        "format": "binary"
-       }
-      }
-     }
-    },
-    "x-stability": "provisional"
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/files/verify": {
-   "post": {
-    "summary": "Verify files",
-    "operationId": "verifyFiles",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/VerifyResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/VerifyRequest"
-       }
-      }
-     }
-    },
-    "x-stability": "provisional"
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/files/content": {
-   "get": {
-    "summary": "File content",
-    "operationId": "fileContent",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/octet-stream": {
-        "schema": {
-         "type": "string",
-         "format": "binary"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "ref",
-      "in": "query",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "x-stability": "provisional"
-   }
-  },
-  "/api/v1/worker/jobs/{jobId}/export/entries": {
-   "get": {
-    "summary": "Export entries",
-    "operationId": "exportEntries",
-    "security": [
-     {
-      "worker": []
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Success",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ExportEntriesResponse"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-implemented": false,
-    "parameters": [
-     {
-      "name": "jobId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "pattern": "^[A-Za-z0-9_-]{1,128}$"
-      }
-     },
-     {
-      "name": "X-Worker-Protocol",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Worker-Id",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "X-Lease-Token",
-      "in": "header",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "cursor",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "limit",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "x-stability": "provisional"
-   }
-  }
- },
- "components": {
-  "schemas": {
-   "Error": {
-    "type": "object",
-    "properties": {
-     "error": {
-      "type": "object",
-      "properties": {
-       "code": {
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "invalid_json",
+                  "validation_failed",
+                  "invalid_cursor",
+                  "unsupported_protocol",
+                  "unauthenticated",
+                  "invalid_credentials",
+                  "session_expired",
+                  "forbidden",
+                  "csrf_failed",
+                  "origin_not_allowed",
+                  "not_found",
+                  "already_exists",
+                  "idempotency_conflict",
+                  "job_state_conflict",
+                  "job_cancelled",
+                  "lease_lost",
+                  "expired",
+                  "revision_conflict",
+                  "payload_too_large",
+                  "integrity_mismatch",
+                  "verification_failed",
+                  "unsafe_archive",
+                  "precondition_required",
+                  "rate_limited",
+                  "daily_budget_exhausted",
+                  "internal_error",
+                  "not_implemented",
+                  "storage_provider_error",
+                  "storage_unavailable",
+                  "storage_quota_exceeded"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "details": {}
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "limit",
+          "next_cursor",
+          "has_more"
+        ],
+        "additionalProperties": false
+      },
+      "JobType": {
         "type": "string",
         "enum": [
-         "invalid_json",
-         "validation_failed",
-         "invalid_cursor",
-         "unsupported_protocol",
-         "unauthenticated",
-         "invalid_credentials",
-         "session_expired",
-         "forbidden",
-         "csrf_failed",
-         "origin_not_allowed",
-         "not_found",
-         "already_exists",
-         "idempotency_conflict",
-         "job_state_conflict",
-         "job_cancelled",
-         "lease_lost",
-         "expired",
-         "revision_conflict",
-         "payload_too_large",
-         "integrity_mismatch",
-         "verification_failed",
-         "unsafe_archive",
-         "precondition_required",
-         "rate_limited",
-         "daily_budget_exhausted",
-         "internal_error",
-         "not_implemented",
-         "storage_provider_error",
-         "storage_unavailable",
-         "storage_quota_exceeded"
+          "vault_import",
+          "vault_export",
+          "backup",
+          "restore",
+          "reindex"
         ]
-       },
-       "message": {
-        "type": "string"
-       },
-       "request_id": {
-        "type": "string"
-       },
-       "details": {}
       },
-      "required": [
-       "code",
-       "message"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "error"
-    ],
-    "additionalProperties": false
-   },
-   "Page": {
-    "type": "object",
-    "properties": {
-     "limit": {
-      "type": "integer"
-     },
-     "next_cursor": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "has_more": {
-      "type": "boolean"
-     }
-    },
-    "required": [
-     "limit",
-     "next_cursor",
-     "has_more"
-    ],
-    "additionalProperties": false
-   },
-   "JobType": {
-    "type": "string",
-    "enum": [
-     "vault_import",
-     "vault_export",
-     "backup",
-     "restore",
-     "reindex"
-    ]
-   },
-   "JobStatus": {
-    "type": "string",
-    "enum": [
-     "awaiting_input",
-     "queued",
-     "running",
-     "paused",
-     "cancelling",
-     "cancelled",
-     "succeeded",
-     "failed"
-    ]
-   },
-   "Checkpoint": {
-    "type": "object",
-    "properties": {
-     "seq": {
-      "type": "integer",
-      "minimum": 1
-     },
-     "data": {
-      "type": "object"
-     }
-    },
-    "required": [
-     "seq",
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "Lease": {
-    "type": "object",
-    "properties": {
-     "token": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9._-]{1,256}$"
-     },
-     "expires_at": {
-      "type": "string",
-      "format": "date-time"
-     },
-     "ttl_s": {
-      "type": "integer",
-      "minimum": 1
-     },
-     "heartbeat_every_s": {
-      "type": "integer",
-      "minimum": 1
-     }
-    },
-    "required": [
-     "token",
-     "expires_at",
-     "ttl_s",
-     "heartbeat_every_s"
-    ],
-    "additionalProperties": false
-   },
-   "ClaimRequest": {
-    "type": "object",
-    "properties": {
-     "worker_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "capabilities": {
-      "type": "array",
-      "items": {
-       "$ref": "#/components/schemas/JobType"
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "awaiting_input",
+          "queued",
+          "running",
+          "paused",
+          "cancelling",
+          "cancelled",
+          "succeeded",
+          "failed"
+        ]
       },
-      "minItems": 1
-     }
-    },
-    "required": [
-     "worker_id",
-     "capabilities"
-    ],
-    "additionalProperties": false
-   },
-   "ClaimResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "job": {
+      "Checkpoint": {
         "type": "object",
         "properties": {
-         "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
-         },
-         "type": {
-          "$ref": "#/components/schemas/JobType"
-         },
-         "params": {
-          "type": "object"
-         },
-         "attempt": {
-          "type": "integer",
-          "minimum": 1
-         },
-         "max_attempts": {
-          "type": "integer",
-          "minimum": 1
-         },
-         "checkpoint": {
-          "anyOf": [
-           {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "seq",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "Lease": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,256}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ttl_s": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "heartbeat_every_s": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "token",
+          "expires_at",
+          "ttl_s",
+          "heartbeat_every_s"
+        ],
+        "additionalProperties": false
+      },
+      "ClaimRequest": {
+        "type": "object",
+        "properties": {
+          "worker_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobType"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "worker_id",
+          "capabilities"
+        ],
+        "additionalProperties": false
+      },
+      "ClaimResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "job": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "type": {
+                    "$ref": "#/components/schemas/JobType"
+                  },
+                  "params": {
+                    "type": "object"
+                  },
+                  "attempt": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max_attempts": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "checkpoint": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/Checkpoint"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "params",
+                  "attempt",
+                  "max_attempts",
+                  "checkpoint"
+                ],
+                "additionalProperties": false
+              },
+              "lease": {
+                "$ref": "#/components/schemas/Lease"
+              }
+            },
+            "required": [
+              "job",
+              "lease"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "HeartbeatRequest": {
+        "type": "object",
+        "properties": {
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "checkpoint": {
             "$ref": "#/components/schemas/Checkpoint"
-           },
-           {
-            "type": "null"
-           }
-          ]
-         }
-        },
-        "required": [
-         "id",
-         "type",
-         "params",
-         "attempt",
-         "max_attempts",
-         "checkpoint"
-        ],
-        "additionalProperties": false
-       },
-       "lease": {
-        "$ref": "#/components/schemas/Lease"
-       }
-      },
-      "required": [
-       "job",
-       "lease"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "HeartbeatRequest": {
-    "type": "object",
-    "properties": {
-     "progress": {
-      "$ref": "#/components/schemas/Progress"
-     },
-     "checkpoint": {
-      "$ref": "#/components/schemas/Checkpoint"
-     }
-    },
-    "required": [],
-    "additionalProperties": false
-   },
-   "HeartbeatResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "lease": {
-        "type": "object",
-        "properties": {
-         "expires_at": {
-          "type": "string",
-          "format": "date-time"
-         },
-         "ttl_s": {
-          "type": "integer",
-          "minimum": 1
-         }
-        },
-        "required": [
-         "expires_at",
-         "ttl_s"
-        ],
-        "additionalProperties": false
-       },
-       "cancel_requested": {
-        "type": "boolean"
-       }
-      },
-      "required": [
-       "lease",
-       "cancel_requested"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "ReleaseRequest": {
-    "type": "object",
-    "properties": {
-     "reason": {
-      "type": "string",
-      "maxLength": 300
-     },
-     "retry_after_s": {
-      "anyOf": [
-       {
-        "type": "number",
-        "minimum": 0
-       },
-       {
-        "type": "null"
-       }
-      ]
-     }
-    },
-    "required": [
-     "reason",
-     "retry_after_s"
-    ],
-    "additionalProperties": false
-   },
-   "CompleteRequest": {
-    "type": "object",
-    "properties": {
-     "result": {
-      "type": "object"
-     }
-    },
-    "required": [
-     "result"
-    ],
-    "additionalProperties": false
-   },
-   "FailRequest": {
-    "type": "object",
-    "properties": {
-     "error": {
-      "type": "object",
-      "properties": {
-       "code": {
-        "type": "string"
-       },
-       "message": {
-        "type": "string",
-        "maxLength": 1000
-       },
-       "retryable": {
-        "type": "boolean"
-       }
-      },
-      "required": [
-       "code",
-       "message",
-       "retryable"
-      ],
-      "additionalProperties": false
-     },
-     "details": {
-      "type": "object"
-     }
-    },
-    "required": [
-     "error",
-     "details"
-    ],
-    "additionalProperties": false
-   },
-   "JobStateResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "job": {
-        "type": "object",
-        "properties": {
-         "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
-         },
-         "status": {
-          "$ref": "#/components/schemas/JobStatus"
-         }
-        },
-        "required": [
-         "id",
-         "status"
-        ],
-        "additionalProperties": false
-       }
-      },
-      "required": [
-       "job"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "SourceResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "size": {
-        "type": "integer",
-        "minimum": 0
-       },
-       "sha256": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{64}$"
-       }
-      },
-      "required": [
-       "size",
-       "sha256"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "Entry": {
-    "type": "object",
-    "properties": {
-     "path": {
-      "type": "string"
-     },
-     "kind": {
-      "type": "string",
-      "enum": [
-       "file",
-       "folder"
-      ]
-     },
-     "size": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "sha256": {
-      "anyOf": [
-       {
-        "type": "string",
-        "pattern": "^[0-9a-f]{64}$"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "file_ref": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "include": {
-      "type": "boolean"
-     },
-     "version": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "mtime": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     }
-    },
-    "required": [
-     "path",
-     "kind"
-    ],
-    "additionalProperties": false
-   },
-   "PlanRequest": {
-    "type": "object",
-    "properties": {
-     "entries": {
-      "type": "array",
-      "items": {
-       "type": "object",
-       "properties": {
-        "path": {
-         "type": "string"
-        },
-        "kind": {
-         "type": "string",
-         "enum": [
-          "file",
-          "folder"
-         ]
-        },
-        "size": {
-         "type": "integer",
-         "minimum": 0
-        },
-        "sha256": {
-         "anyOf": [
-          {
-           "type": "string",
-           "pattern": "^[0-9a-f]{64}$"
-          },
-          {
-           "type": "null"
           }
-         ]
-        }
-       },
-       "required": [
-        "path",
-        "kind",
-        "size",
-        "sha256"
-       ],
-       "additionalProperties": false
-      }
-     }
-    },
-    "required": [
-     "entries"
-    ],
-    "additionalProperties": false
-   },
-   "PlanResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "decisions": {
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "HeartbeatResponse": {
         "type": "object",
-        "additionalProperties": {
-         "type": "object",
-         "properties": {
-          "action": {
-           "type": "string",
-           "enum": [
-            "upload",
-            "skip_unchanged",
-            "skip_duplicate",
-            "conflict"
-           ]
-          },
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "lease": {
+                "type": "object",
+                "properties": {
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ttl_s": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "expires_at",
+                  "ttl_s"
+                ],
+                "additionalProperties": false
+              },
+              "cancel_requested": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "lease",
+              "cancel_requested"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ReleaseRequest": {
+        "type": "object",
+        "properties": {
           "reason": {
-           "type": "string"
+            "type": "string",
+            "maxLength": 300
+          },
+          "retry_after_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
-         },
-         "required": [
-          "action"
-         ],
-         "additionalProperties": false
-        }
-       }
+        },
+        "required": [
+          "reason",
+          "retry_after_s"
+        ],
+        "additionalProperties": false
       },
-      "required": [
-       "decisions"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "StoredFileResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "size": {
-        "type": "integer",
-        "minimum": 0
-       },
-       "sha256": {
-        "anyOf": [
-         {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-         },
-         {
-          "type": "null"
-         }
-        ]
-       },
-       "file_ref": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "size",
-       "sha256",
-       "file_ref"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "ArtifactResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "id": {
-        "type": "string",
-        "pattern": "^[A-Za-z0-9_-]{1,128}$"
-       },
-       "size": {
-        "type": "integer",
-        "minimum": 0
-       },
-       "sha256": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{64}$"
-       }
-      },
-      "required": [
-       "id",
-       "size",
-       "sha256"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "VerifyRequest": {
-    "type": "object",
-    "properties": {
-     "paths": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     }
-    },
-    "required": [
-     "paths"
-    ],
-    "additionalProperties": false
-   },
-   "VerifyResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "results": {
+      "CompleteRequest": {
         "type": "object",
-        "additionalProperties": {
-         "type": "object",
-         "properties": {
-          "ok": {
-           "type": "boolean"
+        "properties": {
+          "result": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "additionalProperties": false
+      },
+      "FailRequest": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "retryable": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "additionalProperties": false
+          },
+          "details": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "error",
+          "details"
+        ],
+        "additionalProperties": false
+      },
+      "JobStateResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "job": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "status": {
+                    "$ref": "#/components/schemas/JobStatus"
+                  }
+                },
+                "required": [
+                  "id",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "job"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "SourceResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "size",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "file",
+              "folder"
+            ]
           },
           "size": {
-           "anyOf": [
-            {
-             "type": "integer"
-            },
-            {
-             "type": "null"
-            }
-           ]
+            "type": "integer",
+            "minimum": 0
           },
           "sha256": {
-           "anyOf": [
-            {
-             "type": "string",
-             "pattern": "^[0-9a-f]{64}$"
-            },
-            {
-             "type": "null"
-            }
-           ]
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "message": {
-           "type": "string"
+          "file_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "include": {
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mtime": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
-         },
-         "required": [
-          "ok"
-         ],
-         "additionalProperties": false
-        }
-       }
-      },
-      "required": [
-       "results"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "ExportEntriesResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "entries": {
-        "type": "array",
-        "items": {
-         "$ref": "#/components/schemas/Entry"
-        }
-       },
-       "next_cursor": {
-        "anyOf": [
-         {
-          "type": "string"
-         },
-         {
-          "type": "null"
-         }
-        ]
-       }
-      },
-      "required": [
-       "entries",
-       "next_cursor"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "LoginRequest": {
-    "type": "object",
-    "properties": {
-     "username": {
-      "type": "string"
-     },
-     "password": {
-      "type": "string"
-     }
-    },
-    "required": [
-     "username",
-     "password"
-    ],
-    "additionalProperties": false
-   },
-   "SessionResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "object",
-      "properties": {
-       "session": {
-        "type": "object",
-        "properties": {
-         "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
-         },
-         "expires_at": {
-          "type": "string",
-          "format": "date-time"
-         },
-         "created_at": {
-          "type": "string",
-          "format": "date-time"
-         }
         },
         "required": [
-         "id",
-         "expires_at",
-         "created_at"
+          "path",
+          "kind"
         ],
         "additionalProperties": false
-       },
-       "user": {
+      },
+      "PlanRequest": {
         "type": "object",
         "properties": {
-         "id": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
-         },
-         "username": {
-          "type": "string"
-         },
-         "role": {
-          "type": "string",
-          "enum": [
-           "owner"
-          ]
-         }
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "file",
+                    "folder"
+                  ]
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "kind",
+                "size",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          }
         },
         "required": [
-         "id",
-         "username",
-         "role"
+          "entries"
         ],
         "additionalProperties": false
-       },
-       "csrf_token": {
-        "type": "string"
-       }
       },
-      "required": [
-       "session",
-       "user",
-       "csrf_token"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "Vault": {
-    "type": "object",
-    "properties": {
-     "id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "name": {
-      "type": "string"
-     },
-     "description": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "created_at": {
-      "type": "string",
-      "format": "date-time"
-     },
-     "updated_at": {
-      "type": "string",
-      "format": "date-time"
-     }
-    },
-    "required": [
-     "id",
-     "name",
-     "description",
-     "created_at",
-     "updated_at"
-    ],
-    "additionalProperties": false
-   },
-   "VaultCreate": {
-    "type": "object",
-    "properties": {
-     "name": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 200
-     },
-     "description": {
-      "type": "string"
-     }
-    },
-    "required": [
-     "name"
-    ],
-    "additionalProperties": false
-   },
-   "Folder": {
-    "type": "object",
-    "properties": {
-     "id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "vault_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "path": {
-      "type": "string"
-     },
-     "revision": {
-      "type": "integer",
-      "minimum": 1
-     }
-    },
-    "required": [
-     "id",
-     "vault_id",
-     "path",
-     "revision"
-    ],
-    "additionalProperties": false
-   },
-   "FolderCreate": {
-    "type": "object",
-    "properties": {
-     "path": {
-      "type": "string"
-     }
-    },
-    "required": [
-     "path"
-    ],
-    "additionalProperties": false
-   },
-   "NoteSummary": {
-    "type": "object",
-    "properties": {
-     "id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "vault_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "path": {
-      "type": "string"
-     },
-     "revision": {
-      "type": "integer",
-      "minimum": 1
-     },
-     "updated_at": {
-      "type": "string",
-      "format": "date-time"
-     }
-    },
-    "required": [
-     "id",
-     "vault_id",
-     "path",
-     "revision",
-     "updated_at"
-    ],
-    "additionalProperties": false
-   },
-   "Note": {
-    "type": "object",
-    "properties": {
-     "id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "vault_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "path": {
-      "type": "string"
-     },
-     "content": {
-      "type": "string"
-     },
-     "content_sha256": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
-     },
-     "revision": {
-      "type": "integer",
-      "minimum": 1
-     },
-     "created_at": {
-      "type": "string",
-      "format": "date-time"
-     },
-     "updated_at": {
-      "type": "string",
-      "format": "date-time"
-     }
-    },
-    "required": [
-     "id",
-     "vault_id",
-     "path",
-     "content",
-     "content_sha256",
-     "revision",
-     "created_at",
-     "updated_at"
-    ],
-    "additionalProperties": false
-   },
-   "NoteCreate": {
-    "type": "object",
-    "properties": {
-     "path": {
-      "type": "string"
-     },
-     "content": {
-      "type": "string"
-     }
-    },
-    "required": [
-     "path",
-     "content"
-    ],
-    "additionalProperties": false
-   },
-   "NoteUpdate": {
-    "type": "object",
-    "properties": {
-     "content": {
-      "type": "string"
-     }
-    },
-    "required": [
-     "content"
-    ],
-    "additionalProperties": false
-   },
-   "Job": {
-    "type": "object",
-    "properties": {
-     "id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{1,128}$"
-     },
-     "type": {
-      "$ref": "#/components/schemas/JobType"
-     },
-     "status": {
-      "$ref": "#/components/schemas/JobStatus"
-     },
-     "attempt": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "cancel_requested": {
-      "type": "boolean"
-     },
-     "created_at": {
-      "type": "string",
-      "format": "date-time"
-     },
-     "updated_at": {
-      "type": "string",
-      "format": "date-time"
-     }
-    },
-    "required": [
-     "id",
-     "type",
-     "status",
-     "attempt",
-     "cancel_requested",
-     "created_at",
-     "updated_at"
-    ],
-    "additionalProperties": false
-   },
-   "Progress": {
-    "type": "object",
-    "properties": {
-     "phase": {
-      "type": "string"
-     },
-     "current_operation": {
-      "type": "string"
-     },
-     "total_items": {
-      "anyOf": [
-       {
-        "type": "integer",
-        "minimum": 0
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "completed_items": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "failed_items": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "files_discovered": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "files_processed": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "files_uploaded": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "files_skipped": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "files_failed": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "bytes_processed": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "bytes_uploaded": {
-      "type": "integer",
-      "minimum": 0
-     },
-     "percent": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "eta_seconds": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "retry_state": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     }
-    },
-    "required": [],
-    "additionalProperties": false
-   },
-   "VaultResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "$ref": "#/components/schemas/Vault"
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "FolderResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "$ref": "#/components/schemas/Folder"
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "NoteResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "$ref": "#/components/schemas/Note"
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "JobResponse": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "$ref": "#/components/schemas/Job"
-     }
-    },
-    "required": [
-     "data"
-    ],
-    "additionalProperties": false
-   },
-   "VaultList": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "array",
-      "items": {
-       "$ref": "#/components/schemas/Vault"
+      "PlanResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "decisions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "upload",
+                        "skip_unchanged",
+                        "skip_duplicate",
+                        "conflict"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "action"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "decisions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "StoredFileResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "file_ref": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "size",
+              "sha256",
+              "file_ref"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ArtifactResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "size",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "VerifyRequest": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "paths"
+        ],
+        "additionalProperties": false
+      },
+      "VerifyResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "sha256": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ExportEntriesResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              },
+              "next_cursor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "entries",
+              "next_cursor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "SessionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "session": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "id",
+                  "expires_at",
+                  "created_at"
+                ],
+                "additionalProperties": false
+              },
+              "user": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "owner"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "username",
+                  "role"
+                ],
+                "additionalProperties": false
+              },
+              "csrf_token": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "session",
+              "user",
+              "csrf_token"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "Vault": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "created_at",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "VaultCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "Folder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "vault_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "vault_id",
+          "path",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "FolderCreate": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "NoteSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "vault_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "vault_id",
+          "path",
+          "revision",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "vault_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "vault_id",
+          "path",
+          "content",
+          "content_sha256",
+          "revision",
+          "created_at",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "NoteCreate": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "NoteUpdate": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "type": {
+            "$ref": "#/components/schemas/JobType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cancel_requested": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "attempt",
+          "cancel_requested",
+          "created_at",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string"
+          },
+          "current_operation": {
+            "type": "string"
+          },
+          "total_items": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "completed_items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed_items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "files_discovered": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "files_processed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "files_uploaded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "files_skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "files_failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes_processed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes_uploaded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eta_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "VaultResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Vault"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "FolderResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Folder"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "NoteResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Note"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "JobResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Job"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "VaultList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Vault"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ],
+        "additionalProperties": false
+      },
+      "NoteList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteSummary"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ],
+        "additionalProperties": false
+      },
+      "JobList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            }
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          }
+        },
+        "required": [
+          "data",
+          "page"
+        ],
+        "additionalProperties": false
       }
-     },
-     "page": {
-      "$ref": "#/components/schemas/Page"
-     }
     },
-    "required": [
-     "data",
-     "page"
-    ],
-    "additionalProperties": false
-   },
-   "NoteList": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "array",
-      "items": {
-       "$ref": "#/components/schemas/NoteSummary"
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-os_session"
+      },
+      "worker": {
+        "type": "http",
+        "scheme": "bearer"
       }
-     },
-     "page": {
-      "$ref": "#/components/schemas/Page"
-     }
-    },
-    "required": [
-     "data",
-     "page"
-    ],
-    "additionalProperties": false
-   },
-   "JobList": {
-    "type": "object",
-    "properties": {
-     "data": {
-      "type": "array",
-      "items": {
-       "$ref": "#/components/schemas/Job"
-      }
-     },
-     "page": {
-      "$ref": "#/components/schemas/Page"
-     }
-    },
-    "required": [
-     "data",
-     "page"
-    ],
-    "additionalProperties": false
-   }
-  },
-  "securitySchemes": {
-   "session": {
-    "type": "apiKey",
-    "in": "cookie",
-    "name": "__Host-os_session"
-   },
-   "worker": {
-    "type": "http",
-    "scheme": "bearer"
-   }
+    }
   }
- }
 }
