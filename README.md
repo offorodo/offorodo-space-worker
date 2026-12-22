@@ -1,0 +1,33 @@
+# offorodo-space-worker
+
+Temporary Python background runner for Offorodo Space. It runs in a GitHub Codespace, claims
+authorized jobs from the API, executes them, verifies the result, reports to the API and exits.
+It is not a daemon and has no keepalive.
+
+**Status:** worker side built and tested against mocks. The API has **no worker protocol yet**
+(all `/api/*` routes return 501), so nothing has run against a real API or real storage.
+See `docs/api-protocol-proposal.md` for the contract the API owner needs to accept or change.
+
+## Implemented (mock-tested)
+Vault import, vault export, full/incremental backup, restore from a backup chain, safe ZIP
+handling, SHA-256 + content-based duplicate detection, manifests, checkpoints and resume,
+retries/backoff/rate-limit deferral, lease renewal, progress reporting, API-side and
+download-based verification, per-job redacted logs, optional Codespace stop.
+
+## Not implemented
+Bulk indexing (`reindex`), large-migration job, standalone storage-verification job, chunked
+upload for files over ~100 MB, HTTP range resume, real-API / real-Codespace / real-Telegram
+testing, CI.
+
+## Quick start
+```bash
+pip install -e '.[dev]'
+cp .env.example .env   # local only; use Codespaces secrets in a Codespace
+offorodo-worker doctor
+offorodo-worker run
+ruff format --check . && ruff check . && pytest
+```
+
+Docs: `docs/codespaces.md`, `configuration.md`, `api-protocol-proposal.md`, `job-lifecycle.md`,
+`checkpoints-and-recovery.md`, `import-export.md`, `backup-restore.md`, `security.md`,
+`troubleshooting.md`.
