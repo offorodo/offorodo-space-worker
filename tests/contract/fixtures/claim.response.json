@@ -1,0 +1,31 @@
+{
+ "schema": "ClaimResponse",
+ "body": {
+  "data": {
+   "job": {
+    "id": "job-1",
+    "type": "vault_import",
+    "params": {
+     "vault_id": "vlt_1"
+    },
+    "attempt": 2,
+    "max_attempts": 5,
+    "checkpoint": {
+     "seq": 3,
+     "data": {
+      "schema": 1,
+      "job_id": "job-1",
+      "seq": 3,
+      "phase": "upload"
+     }
+    }
+   },
+   "lease": {
+    "token": "lease-abc",
+    "expires_at": "2026-12-22T09:00:00.000Z",
+    "ttl_s": 90,
+    "heartbeat_every_s": 30
+   }
+  }
+ }
+}

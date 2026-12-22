@@ -3,14 +3,14 @@
 `ApiClient` is the only way the worker talks to Offorodo Space. It deliberately has NO delete
 operations: the worker can never remove files, vaults or backups.
 
-`HttpApiClient` implements PROPOSED worker protocol v0 (docs/api-protocol-proposal.md). The API
-repository does not define a worker protocol yet (every /api/* route returns 501 as of this
-writing), so these endpoints are a proposal awaiting agreement with the API owner, not an
-existing contract. Nothing here assumes a Telegram detail: storage is whatever the API exposes.
+`HttpApiClient` implements worker protocol 1. The authoritative contract is
+`contract/openapi.json` in offorodo-space-api; a copy used by the tests is in tests/contract/.
+The API does not implement the worker routes yet.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
 import threading
 from abc import ABC, abstractmethod
@@ -31,6 +31,7 @@ from .errors import (
     PermanentError,
     RateLimited,
     RetryableError,
+    VerificationFailed,
 )
 from .hashing import is_sha256_hex
 from .models import (
@@ -48,7 +49,8 @@ from .models import (
 )
 from .redact import redact, register_secret
 
-PROTOCOL = "proposed-v0"
+PROTOCOL = "1"
+_TOKEN = re.compile(r"^[A-Za-z0-9._-]{1,256}$")
 _JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 CHUNK = 1024 * 1024
 
@@ -110,34 +112,33 @@ class ApiClient(ABC):
     @abstractmethod
     def release_job(self, job: Job, reason: str, retry_after: float | None = None) -> None: ...
 
+    def acknowledge_cancel(self, job: Job) -> None:  # noqa: B027 - optional for fakes
+        """Tell the API this worker has stopped a cancelled job."""
+
 
 def parse_job(payload: Any) -> Job:
-    """Validate a claim response. Nothing from the API is trusted blindly."""
+    """Validate the `data` of a claim response. Nothing from the API is trusted blindly."""
     try:
         job = payload["job"]
         lease = payload["lease"]
         job_id = job["id"]
-        kind = job["kind"]
-        config = job.get("config", {})
-        checkpoint = job.get("checkpoint", {})
+        kind = job["type"]
+        config = job.get("params", {})
+        checkpoint = job.get("checkpoint")
+        attempt = int(job.get("attempt", 1))
         token = lease["token"]
-        duration = float(lease["duration_seconds"])
+        duration = float(lease["ttl_s"])
+        state = {} if checkpoint is None else checkpoint["data"]
     except (KeyError, TypeError, ValueError) as exc:
         raise PermanentError("malformed job payload from API") from exc
     config = {} if config is None else config
-    checkpoint = {} if checkpoint is None else checkpoint
     if not isinstance(job_id, str) or not _JOB_ID.match(job_id):
         raise PermanentError("job id has an unsafe format")
-    if (
-        not isinstance(kind, str)
-        or not isinstance(config, dict)
-        or not isinstance(checkpoint, dict)
-    ):
+    if not isinstance(kind, str) or not isinstance(config, dict) or not isinstance(state, dict):
         raise PermanentError("malformed job payload from API")
-    if not isinstance(token, str) or not token or duration <= 0:
+    if not isinstance(token, str) or not _TOKEN.match(token) or duration <= 0:
         raise PermanentError("malformed lease from API")
-    retry = job.get("retry_count", 0)
-    return Job(job_id, kind, config, checkpoint, Lease(token, duration), int(retry or 0))
+    return Job(job_id, kind, config, state, Lease(token, duration), max(attempt - 1, 0))
 
 
 def _error_fields(resp: requests.Response) -> tuple[str, str]:
@@ -191,8 +192,8 @@ class HttpApiClient(ApiClient):
             session = requests.Session()
             session.headers["Authorization"] = f"Bearer {self._token}"
             session.headers["User-Agent"] = f"offorodo-space-worker/{__version__}"
-            session.headers["X-Offorodo-Worker"] = self._worker_id
-            session.headers["X-Offorodo-Protocol"] = PROTOCOL
+            session.headers["X-Worker-Id"] = self._worker_id
+            session.headers["X-Worker-Protocol"] = PROTOCOL
             self._local.session = session
         return session
 
@@ -211,7 +212,7 @@ class HttpApiClient(ApiClient):
     ) -> requests.Response:
         hdrs = dict(headers or {})
         if job is not None:
-            hdrs["X-Offorodo-Lease"] = job.lease.token
+            hdrs["X-Lease-Token"] = job.lease.token
         try:
             resp = self._session().request(
                 method,
@@ -244,10 +245,12 @@ class HttpApiClient(ApiClient):
             if raw and raw.replace(".", "", 1).isdigit():
                 retry_after = float(raw)
             raise RateLimited(text, retry_after)
-        if status == 409 and code == "LEASE_LOST":
+        if status == 409 and code == "lease_lost":
             raise LeaseLost(text)
-        if status == 409 and code == "JOB_CANCELLED":
+        if status == 409 and code == "job_cancelled":
             raise JobCancelled(text)
+        if status == 422 and code == "verification_failed":
+            raise VerificationFailed(message or text)
         if status == 501:
             raise PermanentError(f"{text} (the API does not implement this worker endpoint yet)")
         if status in (408, 425) or status >= 500:
@@ -259,26 +262,30 @@ class HttpApiClient(ApiClient):
             body = resp.json()
         except ValueError as exc:
             raise RetryableError("API returned a non-JSON body") from exc
-        if not isinstance(body, dict):
+        if not isinstance(body, dict) or not isinstance(body.get("data"), dict):
             raise PermanentError("API returned an unexpected JSON shape")
-        return body
+        return body["data"]
 
     # -- lifecycle ----------------------------------------------------------------------------
     def claim_job(self, kinds: list[str]) -> Job | None:
         resp = self._request(
             "POST",
-            "/jobs/claim",
-            json={"worker_id": self._worker_id, "kinds": kinds},
+            "/claim",
+            json={"worker_id": self._worker_id, "capabilities": kinds},
             accept=(200, 204),
         )
         if resp.status_code == 204:
             return None
         return parse_job(self._json(resp))
 
+    def _heartbeat(self, job: Job, payload: dict[str, Any]) -> dict[str, Any]:
+        """Renewal, progress and checkpoints all go through the one heartbeat route."""
+        return self._json(self._request("POST", f"/jobs/{job.id}/heartbeat", job=job, json=payload))
+
     def renew_lease(self, job: Job) -> Lease:
-        body = self._json(self._request("POST", f"/jobs/{job.id}/lease", job=job, json={}))
+        body = self._heartbeat(job, {})
         try:
-            lease = Lease(body["lease"]["token"], float(body["lease"]["duration_seconds"]))
+            lease = Lease(job.lease.token, float(body["lease"]["ttl_s"]))
         except (KeyError, TypeError, ValueError) as exc:
             raise PermanentError("malformed lease from API") from exc
         if body.get("cancel_requested"):
@@ -286,27 +293,42 @@ class HttpApiClient(ApiClient):
         return lease
 
     def report_progress(self, job: Job, progress: Progress) -> ProgressAck:
-        body = self._json(
-            self._request("POST", f"/jobs/{job.id}/progress", job=job, json=progress.as_dict())
-        )
+        body = self._heartbeat(job, {"progress": progress.as_dict()})
         return ProgressAck(bool(body.get("cancel_requested")))
 
     def save_checkpoint(self, job: Job, checkpoint: dict[str, Any]) -> None:
-        self._request("PUT", f"/jobs/{job.id}/checkpoint", job=job, json=checkpoint).close()
+        self._heartbeat(job, {"checkpoint": {"seq": checkpoint["seq"], "data": checkpoint}})
+
+    def _transition(self, job: Job, action: str, payload: dict[str, Any] | None) -> None:
+        # Same lease and action give the same key, so a retry is replay-safe on the API side.
+        key = hashlib.sha256(f"{job.id}:{job.lease.token}:{action}".encode()).hexdigest()
+        self._request(
+            "POST",
+            f"/jobs/{job.id}/{action}",
+            job=job,
+            json=payload,
+            headers={"Idempotency-Key": key},
+        ).close()
 
     def complete_job(self, job: Job, result: dict[str, Any]) -> Verdict:
-        body = self._json(self._request("POST", f"/jobs/{job.id}/complete", job=job, json=result))
-        return Verdict(bool(body.get("accepted")), redact(str(body.get("reason", "")))[:300])
+        try:
+            self._transition(job, "complete", {"result": result})
+        except VerificationFailed as exc:
+            return Verdict(False, str(exc)[:300])
+        return Verdict(True)
 
     def fail_job(
         self, job: Job, error: str, *, retryable: bool, details: dict[str, Any] | None = None
     ) -> None:
-        payload = {"error": redact(error)[:1000], "retryable": retryable, "details": details or {}}
-        self._request("POST", f"/jobs/{job.id}/fail", job=job, json=payload).close()
+        info = {"code": "worker_error", "message": redact(error)[:1000], "retryable": retryable}
+        self._transition(job, "fail", {"error": info, "details": details or {}})
 
     def release_job(self, job: Job, reason: str, retry_after: float | None = None) -> None:
-        payload = {"reason": redact(reason)[:300], "retry_after": retry_after}
-        self._request("POST", f"/jobs/{job.id}/release", job=job, json=payload).close()
+        payload = {"reason": redact(reason)[:300], "retry_after_s": retry_after}
+        self._transition(job, "release", payload)
+
+    def acknowledge_cancel(self, job: Job) -> None:
+        self._transition(job, "cancel-ack", None)
 
     # -- source / artifacts -------------------------------------------------------------------
     def source_info(self, job: Job) -> SourceInfo:
@@ -344,14 +366,14 @@ class HttpApiClient(ApiClient):
     def download_artifact(self, job: Job, artifact_id: str, dest: Path) -> None:
         if not _JOB_ID.match(artifact_id):
             raise PermanentError("artifact id has an unsafe format")
-        self._download(f"/jobs/{job.id}/artifacts/{artifact_id}", job, dest)
+        self._download(f"/jobs/{job.id}/artifacts/by-id/{artifact_id}", job, dest)
 
     def upload_artifact(
         self, job: Job, role: str, path: Path, sha256: str, name: str
     ) -> ArtifactRef:
         headers = {
-            "X-Offorodo-Sha256": sha256,
-            "X-Offorodo-Name": quote(name, safe=""),
+            "X-Content-SHA256": sha256,
+            "X-File-Name": quote(name, safe=""),
             "Content-Type": "application/octet-stream",
         }
         with open(path, "rb") as handle:
@@ -386,13 +408,13 @@ class HttpApiClient(ApiClient):
 
     def upload_file(self, job: Job, entry: ManifestEntry, path: Path | None) -> StoredFile:
         headers = {
-            "X-Offorodo-Path": quote(entry.path, safe="/"),
-            "X-Offorodo-Kind": entry.kind,
-            "X-Offorodo-Size": str(entry.size),
+            "X-File-Path": quote(entry.path, safe="/"),
+            "X-File-Kind": entry.kind,
+            "X-File-Size": str(entry.size),
             "Content-Type": "application/octet-stream",
         }
         if entry.sha256:
-            headers["X-Offorodo-Sha256"] = entry.sha256
+            headers["X-Content-SHA256"] = entry.sha256
         if path is None:
             body = self._json(
                 self._request("PUT", f"/jobs/{job.id}/files", job=job, data=b"", headers=headers)

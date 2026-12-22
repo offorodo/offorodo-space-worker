@@ -155,6 +155,7 @@ class Runner:
             return EXIT_JOB_FAILED
         except JobCancelled:
             log.warning("job %s was cancelled; discarding working files", job.id)
+            self._report(lambda: self.api.acknowledge_cancel(job))
             _clean(job_dir, keep=("job.log",))
             return EXIT_OK
         except Interrupted:

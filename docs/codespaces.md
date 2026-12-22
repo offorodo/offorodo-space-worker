@@ -66,7 +66,7 @@ lacks permission for this; if the call fails the worker just logs a warning and 
 timeout stops the machine. This stop step has **not been exercised in a real Codespace**.
 
 **Starting on demand.** That requires a GitHub credential on the API side; see §7 of
-[api-protocol-proposal.md](api-protocol-proposal.md) for the options. The simplest free option
+the API repo's `docs/worker-protocol.md` (section 13) for the options. The simplest free option
 is to start the codespace by hand when the UI shows pending jobs.
 
 ## Signals

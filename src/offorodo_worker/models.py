@@ -17,14 +17,14 @@ class JobKind(StrEnum):
 
 
 class JobStatus(StrEnum):
+    AWAITING_INPUT = "awaiting_input"
     QUEUED = "queued"
-    CLAIMED = "claimed"
     RUNNING = "running"
     PAUSED = "paused"
-    RETRYING = "retrying"
-    COMPLETED = "completed"
-    FAILED = "failed"
+    CANCELLING = "cancelling"
     CANCELLED = "cancelled"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
 
 
 @dataclass

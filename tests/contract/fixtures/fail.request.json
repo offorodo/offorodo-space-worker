@@ -1,0 +1,11 @@
+{
+ "schema": "FailRequest",
+ "body": {
+  "error": {
+   "code": "worker_error",
+   "message": "disk full",
+   "retryable": true
+  },
+  "details": {}
+ }
+}

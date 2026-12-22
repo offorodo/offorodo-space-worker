@@ -1,0 +1,9 @@
+{
+ "schema": "Error",
+ "body": {
+  "error": {
+   "code": "lease_lost",
+   "message": "Lease superseded."
+  }
+ }
+}

@@ -27,6 +27,10 @@ class PermanentError(WorkerError):
     """Retrying cannot help (bad payload, unsafe archive, authorization failure)."""
 
 
+class VerificationFailed(PermanentError):  # noqa: N818
+    """The API checked the result and rejected it."""
+
+
 class AuthError(PermanentError):
     """The API rejected the worker credential."""
 

@@ -2,8 +2,8 @@
 
 The **API owns job state**. The worker only asks for transitions (claim, progress, complete, fail,
 release) and the API decides what they mean. Statuses used by the protocol:
-`queued → claimed → running → completed`, with `paused`, `retrying`, `failed`, `cancelled` as
-side states (see [api-protocol-proposal.md](api-protocol-proposal.md) §2 for who triggers what).
+`queued → running → succeeded`, with `awaiting_input`, `paused`, `cancelling`, `cancelled`, `failed` as
+side states (see [api-protocol-proposal.md](api-protocol-proposal.md) for the contract; a retryable failure returns to `queued`).
 
 ## What the worker does with one job
 

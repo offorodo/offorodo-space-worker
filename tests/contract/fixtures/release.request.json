@@ -1,0 +1,7 @@
+{
+ "schema": "ReleaseRequest",
+ "body": {
+  "reason": "worker interrupted",
+  "retry_after_s": null
+ }
+}

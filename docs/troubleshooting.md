@@ -8,7 +8,7 @@ The last 50 lines are also attached to failure reports.
 | `configuration error: OFORODO_API_URL is required` (exit 2) | Codespaces secrets missing or not shared with this repo | GitHub → Settings → Codespaces → Secrets; restart the codespace so they load |
 | `... must be https://` | URL typo or plain `http://` | Use `https://…` (HTTP only for `localhost`) |
 | `the API rejected the worker credential` (exit 2) | Wrong, expired or revoked token | Issue/rotate the worker credential in the API; update the secret |
-| `... (the API does not implement this worker endpoint yet)` | The API has no worker protocol yet (true today) | Agree on [api-protocol-proposal.md](api-protocol-proposal.md) and implement it API-side |
+| `... (the API does not implement this worker endpoint yet)` | The API does not serve the worker routes yet (true today) | Implement [the contract](api-protocol-proposal.md) API-side |
 | Exit 75, "API unreachable while claiming" | Network or API outage after retries | Run again later; nothing was claimed |
 | Exit 75, job "released … provider rate limit" | The storage provider asked for a wait longer than `OFORODO_MAX_INLINE_WAIT` | Normal. The API should hold the job (`retry_after`) and start a worker later |
 | Job `failed`, details list files with `conflict:` | Paths exist with different content and overwrite is not authorised | Intentional protection. Authorise overwrite in the job (API-side) or resolve the clash |

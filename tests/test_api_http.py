@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -27,16 +28,14 @@ from offorodo_worker.models import ManifestEntry, Progress
 
 pytestmark = pytest.mark.mock_integration
 
-GOOD_JOB = {
-    "job": {
-        "id": "job-1",
-        "kind": "vault_import",
-        "config": {},
-        "checkpoint": {},
-        "retry_count": 2,
-    },
-    "lease": {"token": "lease-abc", "duration_seconds": 300},
-}
+FIXTURES = Path(__file__).parent / "contract" / "fixtures"
+
+
+def fixture(name):
+    return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))["body"]
+
+
+GOOD_JOB = fixture("claim.response")
 
 
 class Server:
@@ -106,22 +105,25 @@ def error(code, message="msg"):
 
 
 def test_claim_sends_credentials_and_parses_the_job(server, client):
-    server.route("POST", "/jobs/claim", body=GOOD_JOB)
+    server.route("POST", "/claim", body=GOOD_JOB)
     job = client.claim_job(["vault_import"])
-    assert (job.id, job.kind, job.retry_count, job.lease.token) == (
+    assert (job.id, job.kind, job.retry_count, job.lease.token, job.lease.duration) == (
         "job-1",
         "vault_import",
-        2,
+        1,
         "lease-abc",
+        90,
     )
+    assert job.checkpoint["seq"] == 3
     req = server.seen[0]
     assert req["headers"]["Authorization"] == f"Bearer {TOKEN}"
-    assert req["headers"]["X-Offorodo-Worker"] == "worker-7"
-    assert json.loads(req["body"]) == {"worker_id": "worker-7", "kinds": ["vault_import"]}
+    assert req["headers"]["X-Worker-Id"] == "worker-7"
+    assert req["headers"]["X-Worker-Protocol"] == "1"
+    assert json.loads(req["body"]) == fixture("claim.request")
 
 
 def test_no_job_means_none(server, client):
-    server.route("POST", "/jobs/claim", status=204, raw=b"")
+    server.route("POST", "/claim", status=204, raw=b"")
     assert client.claim_job(["backup"]) is None
 
 
@@ -130,16 +132,16 @@ def test_no_job_means_none(server, client):
     [
         {},
         {
-            "job": {"id": "../etc/passwd", "kind": "x"},
-            "lease": {"token": "t", "duration_seconds": 1},
+            "job": {"id": "../etc/passwd", "type": "x"},
+            "lease": {"token": "t", "ttl_s": 1},
         },
-        {"job": {"id": "a b", "kind": "x"}, "lease": {"token": "t", "duration_seconds": 1}},
-        {"job": {"id": "ok", "kind": "x"}, "lease": {"token": "", "duration_seconds": 1}},
-        {"job": {"id": "ok", "kind": "x"}, "lease": {"token": "t", "duration_seconds": 0}},
-        {"job": {"id": "ok", "kind": 5}, "lease": {"token": "t", "duration_seconds": 5}},
+        {"job": {"id": "a b", "type": "x"}, "lease": {"token": "t", "ttl_s": 1}},
+        {"job": {"id": "ok", "type": "x"}, "lease": {"token": "", "ttl_s": 1}},
+        {"job": {"id": "ok", "type": "x"}, "lease": {"token": "t", "ttl_s": 0}},
+        {"job": {"id": "ok", "type": 5}, "lease": {"token": "t", "ttl_s": 5}},
         {
-            "job": {"id": "ok", "kind": "x", "config": []},
-            "lease": {"token": "t", "duration_seconds": 5},
+            "job": {"id": "ok", "type": "x", "params": []},
+            "lease": {"token": "t", "ttl_s": 5},
         },
     ],
 )
@@ -151,11 +153,11 @@ def test_job_payloads_are_validated(payload):
 @pytest.mark.parametrize(
     ("status", "body", "headers", "expected"),
     [
-        (401, error("UNAUTHENTICATED"), {}, AuthError),
-        (403, error("FORBIDDEN"), {}, AuthError),
-        (429, error("RATE_LIMITED"), {"Retry-After": "7"}, RateLimited),
-        (409, error("LEASE_LOST"), {}, LeaseLost),
-        (409, error("JOB_CANCELLED"), {}, JobCancelled),
+        (401, error("unauthenticated"), {}, AuthError),
+        (403, error("forbidden"), {}, AuthError),
+        (429, error("rate_limited"), {"Retry-After": "7"}, RateLimited),
+        (409, error("lease_lost"), {}, LeaseLost),
+        (409, error("job_cancelled"), {}, JobCancelled),
         (409, error("OTHER"), {}, PermanentError),
         (503, error("UNAVAILABLE"), {}, RetryableError),
         (500, error("BOOM"), {}, RetryableError),
@@ -167,7 +169,7 @@ def test_job_payloads_are_validated(payload):
     ],
 )
 def test_http_errors_map_to_the_right_exception(server, client, status, body, headers, expected):
-    server.route("POST", "/jobs/j1/progress", status=status, body=body, headers=headers)
+    server.route("POST", "/jobs/j1/heartbeat", status=status, body=body, headers=headers)
     job = make_job("vault_import", job_id="j1")
     with pytest.raises(expected) as info:
         client.report_progress(job, Progress())
@@ -179,9 +181,7 @@ def test_http_errors_map_to_the_right_exception(server, client, status, body, he
 
 
 def test_a_501_is_not_retried_as_transient(server, client):
-    server.route(
-        "POST", "/jobs/claim", status=501, body=error("NOT_IMPLEMENTED", "not available yet")
-    )
+    server.route("POST", "/claim", status=501, body=error("NOT_IMPLEMENTED", "not available yet"))
     with pytest.raises(PermanentError, match="does not implement"):
         client.claim_job(["vault_import"])
 
@@ -194,7 +194,7 @@ def test_connection_failure_is_retryable():
 
 def test_error_messages_never_leak_the_token(server, client):
     server.route(
-        "POST", "/jobs/j1/progress", status=401, body=error("BAD", f"token {TOKEN} invalid")
+        "POST", "/jobs/j1/heartbeat", status=401, body=error("BAD", f"token {TOKEN} invalid")
     )
     with pytest.raises(AuthError) as info:
         client.report_progress(make_job("vault_import", job_id="j1"), Progress())
@@ -212,15 +212,17 @@ def test_https_is_enforced_for_remote_hosts():
 def test_upload_streams_bytes_with_lease_and_checksum_headers(server, client, tmp_path):
     f = tmp_path / "note.md"
     f.write_bytes(b"hello \xe2\x9c\x93")
-    server.route("PUT", "/jobs/j1/files", body={"size": 9, "sha256": "ab" * 32, "file_ref": "ref1"})
+    server.route(
+        "PUT", "/jobs/j1/files", body={"data": {"size": 9, "sha256": "ab" * 32, "file_ref": "ref1"}}
+    )
     entry = ManifestEntry("dir/caf\u00e9 note.md", "file", 9, "ab" * 32)
     stored = client.upload_file(make_job("vault_import", job_id="j1"), entry, f)
     assert (stored.size, stored.file_ref) == (9, "ref1")
     req = server.seen[0]
     assert req["body"] == b"hello \xe2\x9c\x93"
-    assert req["headers"]["X-Offorodo-Lease"] == "lease-0"
-    assert req["headers"]["X-Offorodo-Path"] == "dir/caf%C3%A9%20note.md"
-    assert req["headers"]["X-Offorodo-Sha256"] == "ab" * 32
+    assert req["headers"]["X-Lease-Token"] == "lease-0"
+    assert req["headers"]["X-File-Path"] == "dir/caf%C3%A9%20note.md"
+    assert req["headers"]["X-Content-SHA256"] == "ab" * 32
 
 
 def test_download_writes_atomically_and_checks_length(server, client, tmp_path):
@@ -255,25 +257,54 @@ def test_plan_requires_a_decision_for_every_path(server, client):
         ManifestEntry("a.md", "file", 1, "00" * 32),
         ManifestEntry("b.md", "file", 1, "11" * 32),
     ]
-    server.route("POST", "/jobs/j1/files/plan", body={"decisions": {"a.md": {"action": "upload"}}})
+    server.route(
+        "POST", "/jobs/j1/files/plan", body={"data": {"decisions": {"a.md": {"action": "upload"}}}}
+    )
     with pytest.raises(PermanentError, match="missing a decision"):
         client.plan_files(make_job("vault_import", job_id="j1"), entries)
 
 
 def test_source_info_demands_a_valid_checksum(server, client):
-    server.route("GET", "/jobs/j1/source", body={"size": 5, "sha256": "nope"})
+    server.route("GET", "/jobs/j1/source", body={"data": {"size": 5, "sha256": "nope"}})
     with pytest.raises(PermanentError):
         client.source_info(make_job("vault_import", job_id="j1"))
 
 
-def test_complete_and_fail_payloads(server, client):
-    server.route("POST", "/jobs/j1/complete", body={"accepted": True})
-    server.route("POST", "/jobs/j1/fail", body={})
-    job = make_job("vault_import", job_id="j1")
+def test_lifecycle_requests_match_the_shared_fixtures(server, client):
+    server.route("POST", "/jobs/job-1/heartbeat", body=fixture("heartbeat.response"))
+    for action in ("release", "complete", "fail", "cancel-ack"):
+        server.route("POST", f"/jobs/job-1/{action}", body=fixture("job-state.response"))
+    job = parse_job(GOOD_JOB["data"])
+    client.save_checkpoint(job, fixture("heartbeat.request")["checkpoint"]["data"])
+    client.release_job(job, "worker interrupted")
     assert client.complete_job(job, {"files": 3}).accepted is True
-    client.fail_job(job, f"error with {TOKEN}", retryable=True, details={"n": 1})
-    sent = json.loads(server.seen[-1]["body"])
-    assert sent["retryable"] is True and TOKEN not in sent["error"]
+    client.fail_job(job, "disk full", retryable=True)
+    client.acknowledge_cancel(job)
+    sent = [json.loads(r["body"]) for r in server.seen[:4]]
+    names = ("heartbeat", "release", "complete", "fail")
+    assert sent == [fixture(f"{n}.request") for n in names]
+    assert all(r["headers"]["X-Lease-Token"] == "lease-abc" for r in server.seen)
+    assert all(r["headers"].get("Idempotency-Key") for r in server.seen[1:])
+    client.complete_job(job, {"files": 3})
+    assert (
+        server.seen[-1]["headers"]["Idempotency-Key"]
+        == (server.seen[2]["headers"]["Idempotency-Key"])
+    )
+
+
+def test_canonical_lease_lost_stops_the_worker(server, client):
+    server.route("POST", "/jobs/j1/heartbeat", status=409, body=fixture("lease-lost.error"))
+    with pytest.raises(LeaseLost):
+        client.renew_lease(make_job("vault_import", job_id="j1"))
+
+
+def test_rejected_verification_is_a_verdict_and_secrets_are_redacted(server, client):
+    server.route("POST", "/jobs/j1/complete", status=422, body=error("verification_failed"))
+    server.route("POST", "/jobs/j1/fail", body=fixture("job-state.response"))
+    job = make_job("vault_import", job_id="j1")
+    assert client.complete_job(job, {}).accepted is False
+    client.fail_job(job, f"error with {TOKEN}", retryable=True)
+    assert TOKEN.encode() not in server.seen[-1]["body"]
 
 
 def test_the_client_can_never_delete_anything():

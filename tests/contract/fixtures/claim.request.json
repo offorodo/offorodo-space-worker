@@ -1,0 +1,9 @@
+{
+ "schema": "ClaimRequest",
+ "body": {
+  "worker_id": "worker-7",
+  "capabilities": [
+   "vault_import"
+  ]
+ }
+}

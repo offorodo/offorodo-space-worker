@@ -1,0 +1,11 @@
+{
+ "schema": "JobStateResponse",
+ "body": {
+  "data": {
+   "job": {
+    "id": "job-1",
+    "status": "succeeded"
+   }
+  }
+ }
+}
