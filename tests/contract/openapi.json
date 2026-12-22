@@ -2327,7 +2327,7 @@
     "type": "object",
     "properties": {
      "progress": {
-      "type": "object"
+      "$ref": "#/components/schemas/Progress"
      },
      "checkpoint": {
       "$ref": "#/components/schemas/Checkpoint"
@@ -3169,6 +3169,96 @@
      "created_at",
      "updated_at"
     ],
+    "additionalProperties": false
+   },
+   "Progress": {
+    "type": "object",
+    "properties": {
+     "phase": {
+      "type": "string"
+     },
+     "current_operation": {
+      "type": "string"
+     },
+     "total_items": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "completed_items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "failed_items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "files_discovered": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "files_processed": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "files_uploaded": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "files_skipped": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "files_failed": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "bytes_processed": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "bytes_uploaded": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "percent": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "eta_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "retry_state": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [],
     "additionalProperties": false
    },
    "VaultResponse": {
