@@ -174,6 +174,7 @@ def safe_extract(
     on_entry: Callable[[ExtractedEntry], None] | None = None,
     allow_overwrite: bool = False,
     run_preflight: bool = True,
+    wanted: Callable[[str, bool], bool] | None = None,
 ) -> ExtractResult:
     """Extract into `dest` (must be missing or empty unless allow_overwrite)."""
     if run_preflight:
@@ -192,6 +193,8 @@ def safe_extract(
             _check_member_type(info)
             rel = validate_member_path(info.filename, limits)
             parts = rel.split("/")
+            if wanted and not wanted(rel, info.is_dir()):
+                continue
             if info.is_dir():
                 _ensure_dirs(dest, parts)
                 folders += 1

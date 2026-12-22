@@ -10,14 +10,16 @@ import signal
 import sys
 import threading
 from dataclasses import replace
+from pathlib import Path
 
 import requests
 
 from . import __version__
 from .api import PROTOCOL, HttpApiClient
 from .codespace import maybe_stop_codespace
-from .config import Settings
-from .errors import ConfigError
+from .config import ArchiveLimits, Settings
+from .errors import ConfigError, WorkerError
+from .recovery import recover
 from .redact import install_redaction
 from .resources import available_memory_bytes, free_disk_bytes
 from .runner import EXIT_CONFIG, Runner
@@ -83,6 +85,26 @@ def cmd_doctor(settings: Settings) -> int:
     return 0
 
 
+def cmd_recover(args: argparse.Namespace) -> int:
+    """Offline: needs only the backup files, no API and no credential."""
+    out = Path(args.out) if args.command == "recover" else None
+    try:
+        report = recover(
+            Path(args.manifest),
+            [Path(a) for a in args.archive],
+            out,
+            ArchiveLimits(),
+            manifest_sha256=args.manifest_sha256,
+        )
+    except (WorkerError, OSError) as exc:
+        print(f"backup check failed: {exc}", file=sys.stderr)
+        return 1
+    print(f"ok: {report.files} files, {report.folders} folders, {report.bytes} bytes verified")
+    if out:
+        print(f"recovered to {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="offorodo-worker")
     sub = parser.add_subparsers(dest="command")
@@ -90,6 +112,18 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--max-jobs", type=int, default=None)
     sub.add_parser("doctor", help="check configuration, resources and API reachability")
     sub.add_parser("version")
+    for name, text in (
+        ("verify-backup", "check a downloaded backup offline"),
+        ("recover", "verify a downloaded backup and rebuild the files locally"),
+    ):
+        offline = sub.add_parser(name, help=text)
+        offline.add_argument("--manifest", required=True)
+        offline.add_argument(
+            "--archive", action="append", required=True, help="repeat, oldest (full) first"
+        )
+        offline.add_argument("--manifest-sha256")
+        if name == "recover":
+            offline.add_argument("--out", required=True, help="new or empty directory")
     args = parser.parse_args(argv)
     command = args.command or "run"
     if command == "version":
@@ -97,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     os.umask(0o077)
     setup_logging()
+    if command in ("verify-backup", "recover"):
+        return cmd_recover(args)
     try:
         settings = Settings.from_env()
     except ConfigError as exc:
