@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "offorodo-space-worker"
+version = "0.1.0"
+description = "Temporary background-processing runner for Offorodo Space (GitHub Codespaces)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.31"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+offorodo-worker = "offorodo_worker.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = [
+    "S311",  # random is used for retry jitter only, never for security
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S310", "S603", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "unit: pure logic, no network and no mocks of external services",
+    "mock_integration: exercises worker flows against an in-process MOCK of the API/storage (not a real service)",
+    "integration: talks to a REAL deployed API; skipped unless OFORODO_INTEGRATION_API_URL is set",
+]
