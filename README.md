@@ -4,9 +4,8 @@ Temporary Python background runner for Offorodo Space. It runs in a GitHub Codes
 authorized jobs from the API, executes them, verifies the result, reports to the API and exits.
 It is not a daemon and has no keepalive.
 
-**Status:** worker side built and tested against mocks. The API has **no worker protocol yet**
-(all `/api/*` routes return 501), so nothing has run against a real API or real storage.
-See `docs/api-protocol-proposal.md` for the contract the API owner needs to accept or change.
+**Status:** worker side is mock-tested only. The API now implements owner authentication and basic private vault/note routes, but the `/api/v1/worker/*` protocol is still unimplemented. No background job has run against the real API or storage.
+See the authoritative contract in `offorodo-space-api/contract/openapi.json` and `docs/api-protocol-proposal.md` for worker-specific details.
 
 ## Implemented (mock-tested)
 Vault import, vault export, full/incremental backup, restore from a backup chain, safe ZIP
