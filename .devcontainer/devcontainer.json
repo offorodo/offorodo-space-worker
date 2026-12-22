@@ -2,7 +2,7 @@
   "name": "offorodo-space-worker",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "hostRequirements": { "cpus": 2 },
-  "postCreateCommand": "pip install -e '.[dev]'",
+  "postCreateCommand": "pip install --require-hashes -r requirements-dev.lock && pip install --no-deps -e .",
   "postStartCommand": "bash scripts/codespace-start.sh",
   "customizations": {
     "vscode": {

@@ -21,7 +21,8 @@ testing, CI.
 
 ## Quick start
 ```bash
-pip install -e '.[dev]'
+pip install --require-hashes -r requirements-dev.lock
+pip install --no-deps -e .
 cp .env.example .env   # local only; use Codespaces secrets in a Codespace
 offorodo-worker doctor
 offorodo-worker run

@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Temporary background-processing runner for Offorodo Space (GitHub Codespaces)."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["requests>=2.31"]
+dependencies = ["requests>=2.33.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
